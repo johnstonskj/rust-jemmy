@@ -3,22 +3,22 @@ name: Rust
 on:
   pull_request:
     paths:
-    - '**'
-    - '!/*.md'
-    - '!/*.org'
-    - "!/LICENSE"
-    
+      - "**"
+      - "!/*.md"
+      - "!/*.org"
+      - "!/LICENSE"
+
   push:
     branches:
-    - main
+      - main
     paths:
-    - '**'
-    - '!/*.md'
-    - '!/*.org'
-    - "!/LICENSE"
-    
+      - "**"
+      - "!/*.md"
+      - "!/*.org"
+      - "!/LICENSE"
+
   schedule:
-  - cron: '12 12 12 * *'
+    - cron: "12 12 12 * *"
 
 jobs:
   publish:
@@ -31,25 +31,24 @@ jobs:
     continue-on-error: true
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7.0.1
-      
-    - name: Install Rust
-      uses: actions-rs/toolchain@v1.0.7
-      with:
-        toolchain: stable
-        profile: minimal
-        override: true
-        
-    - uses: Swatinem/rust-cache@v2.9.3
-      
-    - name: Check publish
-      uses: actions-rs/cargo@v1.0.3
-      with:
-        command: publish
-        args: --package ${{ matrix.package}} --dry-run
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
 
-      
+      - name: Install Rust
+        uses: actions-rs/toolchain@v1.0.7
+        with:
+          toolchain: stable
+          profile: minimal
+          override: true
+
+      - uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Check publish
+        uses: actions-rs/cargo@v1.0.3
+        with:
+          command: publish
+          args: --package ${{ matrix.package}} --dry-run
+
   check_tests:
     name: Check for test types
     runs-on: ubuntu-latest
@@ -61,13 +60,12 @@ jobs:
         id: check_benchmarks
         run: test -d benchmarks && echo "has_benchmarks=1" || echo "has_benchmarks=" >> $GITHUB_OUTPUT
         shell: bash
-        
+
       - name: Check for examples
         id: check_examples
         run: test -d examples && echo "has_examples=1" || echo "has_examples=" >> $GITHUB_OUTPUT
         shell: bash
 
-        
   test:
     name: Test
     needs: [rustfmt, check, clippy]
@@ -79,31 +77,30 @@ jobs:
     continue-on-error: ${{ matrix.rust != 'stable' }}
     runs-on: ${{ matrix.os }}
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7.0.1
-      
-    - name: Install Rust
-      uses: actions-rs/toolchain@v1.0.7
-      with:
-        toolchain: ${{ matrix.rust }}
-        profile: minimal
-        override: true
-        
-    - uses: Swatinem/rust-cache@v2.9.3
-      
-    - name: Build
-      uses: actions-rs/cargo@v1.0.3
-      with:
-        command: build
-        args: --workspace ${{ matrix.test-features }}
-      
-    - name: Test
-      uses: actions-rs/cargo@v1.0.3
-      with:
-        command: test
-        args: --workspace ${{ matrix.test-features }}
- 
-      
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Rust
+        uses: actions-rs/toolchain@v1.0.7
+        with:
+          toolchain: ${{ matrix.rust }}
+          profile: minimal
+          override: true
+
+      - uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Build
+        uses: actions-rs/cargo@v1.0.3
+        with:
+          command: build
+          args: --workspace ${{ matrix.test-features }}
+
+      - name: Test
+        uses: actions-rs/cargo@v1.0.3
+        with:
+          command: test
+          args: --workspace ${{ matrix.test-features }}
+
   benchmarks:
     name: Benchmarks
     needs: [rustfmt, check, clippy, check_tests]
@@ -114,25 +111,24 @@ jobs:
         rust: ["stable"]
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7.0.1
-      
-    - name: Install Rust
-      uses: actions-rs/toolchain@v1.0.7
-      with:
-        toolchain: ${{ matrix.rust }}
-        profile: minimal
-        override: true
-        
-    - uses: Swatinem/rust-cache@v2.9.3
-      
-    - name: Run benchmarks with all features
-      uses: actions-rs/cargo@v1.0.3
-      with:
-        command: test
-        args: --workspace --benches --all-features --no-fail-fast
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
 
-      
+      - name: Install Rust
+        uses: actions-rs/toolchain@v1.0.7
+        with:
+          toolchain: ${{ matrix.rust }}
+          profile: minimal
+          override: true
+
+      - uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Run benchmarks with all features
+        uses: actions-rs/cargo@v1.0.3
+        with:
+          command: test
+          args: --workspace --benches --all-features --no-fail-fast
+
   examples:
     name: Examples
     needs: [rustfmt, check, clippy, check_tests]
@@ -143,26 +139,25 @@ jobs:
         os: ["ubuntu-latest", "windows-latest", "macos-latest"]
         rust: ["stable"]
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7.0.1
-      
-    - name: Install Rust
-      uses: actions-rs/toolchain@v1.0.7
-      with:
-        toolchain: ${{ matrix.rust }}
-        profile: minimal
-        override: true
-        
-    - uses: Swatinem/rust-cache@v2.9.3
-      
-    - name: Run examples with all features
-      uses: actions-rs/cargo@v1.0.3
-      with:
-        command: test
-        args: --workspace --examples --all-features --no-fail-fast
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
 
-        
-  coverage:   
+      - name: Install Rust
+        uses: actions-rs/toolchain@v1.0.7
+        with:
+          toolchain: ${{ matrix.rust }}
+          profile: minimal
+          override: true
+
+      - uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Run examples with all features
+        uses: actions-rs/cargo@v1.0.3
+        with:
+          command: test
+          args: --workspace --examples --all-features --no-fail-fast
+
+  coverage:
     name: Code Coverage
     needs: test
     runs-on: ubuntu-latest
@@ -180,77 +175,73 @@ jobs:
           toolchain: ${{ matrix.rust }}
           override: true
 
-      - name: Install Tarpaulin
-        run: cargo install cargo-tarpaulin --version '0.32.8'
+      - name: Install cargo-tarpaulin
+        run: cargo install cargo-tarpaulin
 
-      - name: Run cargo-tarpaulin
-        uses: actions-rs/cargo@v1.0.3
-        with:
-          command: tarpaulin
-          args: --config .tarpaulin.toml
+      - name: Run tarpaulin
+        run: cargo tarpaulin --verbose --config .tarpaulin.toml --timeout 120
 
       - name: Upload to codecov.io
         uses: codecov/codecov-action@v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./cobertura.xml
+          fail_ci_if_error: true
 
       - name: Archive code coverage results
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@v7
         with:
           name: code-coverage-report
-          path: cobertura.xml
+          path: ./cobertura.xml
 
-          
   docs:
     name: Document generation
     needs: [rustfmt, clippy]
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7.0.1
-      
-    - name: Install Rust
-      uses: actions-rs/toolchain@v1.0.7
-      with:
-        toolchain: stable
-        profile: minimal
-        override: true
-        
-    - uses: Swatinem/rust-cache@v2.9.3
-      
-    - name: Generate documentation
-      uses: actions-rs/cargo@v1.0.3
-      env:
-        RUSTDOCFLAGS: -D warnings
-      with:
-        command: doc
-        args: --workspace --all-features --no-deps
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
 
-      
+      - name: Install Rust
+        uses: actions-rs/toolchain@v1.0.7
+        with:
+          toolchain: stable
+          profile: minimal
+          override: true
+
+      - uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Generate documentation
+        uses: actions-rs/cargo@v1.0.3
+        env:
+          RUSTDOCFLAGS: -D warnings
+        with:
+          command: doc
+          args: --workspace --all-features --no-deps
+
   rustfmt:
     name: Rust Format
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7.0.1
-      
-    - name: Install Rust
-      uses: actions-rs/toolchain@v1.0.7
-      with:
-        toolchain: stable
-        profile: minimal
-        override: true
-        components: rustfmt
-              
-    - uses: Swatinem/rust-cache@v2.9.3
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
 
-    - name: Check formatting
-      uses: actions-rs/cargo@v1.0.3
-      with:
-        command: fmt
-        args: --all -- --check
+      - name: Install Rust
+        uses: actions-rs/toolchain@v1.0.7
+        with:
+          toolchain: stable
+          profile: minimal
+          override: true
+          components: rustfmt
 
-      
+      - uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Check formatting
+        uses: actions-rs/cargo@v1.0.3
+        with:
+          command: fmt
+          args: --all -- --check
+
   check:
     name: Cargo Check
     strategy:
@@ -260,24 +251,24 @@ jobs:
     env:
       RUSTFLAGS: -Dwarnings
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7.0.1
-      
-    - name: Install Rust
-      uses: actions-rs/toolchain@v1.0.7
-      with:
-        toolchain: stable
-        profile: minimal
-        override: true
-              
-    - uses: Swatinem/rust-cache@v2.9.3
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
 
-    - name: Check well-formedness rules
-      uses: actions-rs/cargo@v1.0.3
-      with:
-        command: check
-        args: --workspace --future-incompat-report ${{ matrix.test-features }} --all-targets
-  
+      - name: Install Rust
+        uses: actions-rs/toolchain@v1.0.7
+        with:
+          toolchain: stable
+          profile: minimal
+          override: true
+
+      - uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Check well-formedness rules
+        uses: actions-rs/cargo@v1.0.3
+        with:
+          command: check
+          args: --workspace --future-incompat-report ${{ matrix.test-features }} --all-targets
+
   clippy:
     name: Clippy
     strategy:
@@ -289,21 +280,21 @@ jobs:
     env:
       RUSTFLAGS: -Dwarnings
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7.0.1
-      
-    - name: Install Rust
-      uses: actions-rs/toolchain@v1.0.7
-      with:
-        toolchain: stable
-        profile: minimal
-        override: true
-        components: clippy
-              
-    - uses: Swatinem/rust-cache@v2.9.3
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
 
-    - name: Check well-formedness rules
-      uses: actions-rs/cargo@v1.0.3
-      with:
-        command: clippy
-        args: --workspace --no-deps ${{ matrix.test-features }} --all-targets
+      - name: Install Rust
+        uses: actions-rs/toolchain@v1.0.7
+        with:
+          toolchain: stable
+          profile: minimal
+          override: true
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Check well-formedness rules
+        uses: actions-rs/cargo@v1.0.3
+        with:
+          command: clippy
+          args: --workspace --no-deps ${{ matrix.test-features }} --all-targets

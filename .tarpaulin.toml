@@ -1,6 +1,11 @@
+# Default features, in release mode
+[default_release]
+release = true
+
+# Default features, in debug mode
 [default]
-verbose = true
 all-features = true
-workspace = false
-test-timeout = "30s"
-out = ["Xml"]
+
+# Output Files: Cobertura for machines, HTML for humans.
+[report]
+out = ["Html", "Xml"]
